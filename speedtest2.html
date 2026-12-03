@@ -114,6 +114,12 @@ header{display:flex;align-items:center;justify-content:space-between;gap:12px;ma
 .chg{border:1px solid var(--border);background:rgba(255,255,255,.05);color:var(--txt);font-family:inherit;font-weight:700;font-size:13px;border-radius:10px;padding:7px 12px;cursor:pointer}
 .chg:hover{border-color:var(--acc)}
 #srvSel{width:100%;background:#0d1222;color:var(--txt);border:1px solid var(--border);border-radius:12px;padding:10px;font-family:inherit;font-size:14px}
+/* ===== NAT row ===== */
+.use.nat{grid-column:1/-1}
+.use.nat small{font-size:11px;color:var(--mut);margin-inline-start:6px}
+.use.nat em{display:block;font-style:normal;font-size:11px;color:var(--mut);margin-top:2px}
+.use.nat .badge{font-size:13px;padding:4px 12px;white-space:nowrap}
+
 /* ===== Tabs + games ===== */
 .tabs{display:flex;gap:6px;background:rgba(255,255,255,.04);border:1px solid var(--border);border-radius:12px;padding:4px}
 .tab{border:0;background:transparent;color:var(--mut);font-family:inherit;font-weight:800;font-size:14px;padding:7px 14px;border-radius:9px;cursor:pointer;transition:.2s}
@@ -272,24 +278,14 @@ header{display:flex;align-items:center;justify-content:space-between;gap:12px;ma
         <div class="use"><span>📺 يوتيوب بدقة 4K</span><span class="badge" id="u-4k">—</span></div>
         <div class="use"><span>📱 ريلزات</span><span class="badge" id="u-short">—</span></div>
         <div class="use"><span>📞 مكالمات فيديو</span><span class="badge" id="u-call">—</span></div>
+        <div class="use nat"><span>🎮 نوع NAT <small>بلايستيشن · إكسبوكس</small><em id="nat-d"></em></span><span class="badge" id="u-nat">—</span></div>
       </div>
     </div>
   </section>
 
   <div id="svcSection">
-    <div class="sec-title">
-      <div class="tabs">
-        <button class="tab on" data-t="apps">📱 سرعة التطبيقات</button>
-        <button class="tab" data-t="games">🎮 بنق الألعاب</button>
-      </div>
-      <span id="svcStatus"></span>
-    </div>
+    <div class="sec-title"><h2>سرعة وبنق التطبيقات</h2><span id="svcStatus"></span></div>
     <div id="appsPane"><div class="grid" id="grid"></div></div>
-    <div id="gamesPane" class="hidden">
-      <div class="gbar"><span>🟢 = بنق سيرفرات المباريات الحقيقية مقاسة من شبكتنا · الباقي تقديري لأقرب مركز بيانات للعبة</span>
-        <button class="gbtn" id="gamesBtn">▶ فحص الألعاب</button></div>
-      <div class="ggrid" id="ggrid"></div>
-    </div>
   </div>
 
   <p class="note">
@@ -665,119 +661,43 @@ function finishCard(s,r){
   $('c-'+s.id).classList.remove('testing');
 }
 
-/* ===================== Games ping =====================
-   Browsers can't reach game servers (UDP), so each game is pinged on the cloud
-   data centres that host its match servers; the nearest one to the user wins.   */
-const GREG={
-  'aws:me-central-1':['الإمارات','AWS'],'aws:me-south-1':['البحرين','AWS'],
-  'aws:eu-central-1':['فرانكفورت','AWS'],'aws:eu-south-1':['ميلانو','AWS'],'aws:eu-west-1':['أيرلندا','AWS'],
-  'aws:eu-west-2':['لندن','AWS'],'aws:eu-north-1':['ستوكهولم','AWS'],
-  'az:uaenorth':['الإمارات','Azure'],'az:westeurope':['هولندا','Azure'],'az:northeurope':['أيرلندا','Azure'],
-};
-const regUrl=k=>{const[p,r]=k.split(':');return p==='aws'?`https://dynamodb.${r}.amazonaws.com/ping`:`https://s8${r}.blob.core.windows.net/public/latency-test.json`};
-const ME=['aws:me-central-1','aws:me-south-1'];
-const GAMES=[
-  {id:'pubgm',name:'PUBG Mobile',t:'PM',bg:'linear-gradient(135deg,#ffcc33,#c77800)',reg:[...ME,'aws:eu-central-1','aws:eu-south-1']},
-  {id:'arc',name:'ARC Raiders',t:'AR',bg:'linear-gradient(135deg,#ff5a3c,#8a1f12)',reg:['aws:me-south-1','aws:eu-north-1','aws:eu-central-1']},
-  {id:'finals',name:'The Finals',t:'TF',bg:'linear-gradient(135deg,#ff2e63,#6a0f2c)',reg:['aws:me-south-1','aws:eu-north-1','aws:eu-central-1']},
-  {id:'apex',name:'Apex Legends',t:'AL',bg:'linear-gradient(135deg,#e03131,#5c0b0b)',reg:['aws:me-south-1','aws:eu-central-1']},
-  {id:'bf',name:'Battlefield 6 / 1',t:'BF',bg:'linear-gradient(135deg,#3a86ff,#0b2a66)',reg:[...ME,'aws:eu-central-1','aws:eu-west-1']},
-  {id:'r6',name:'Rainbow Six Siege',t:'R6',bg:'linear-gradient(135deg,#adb5bd,#343a40)',reg:['az:uaenorth','az:westeurope','az:northeurope']},
-  {id:'fc',name:'EA SPORTS FC',t:'FC',bg:'linear-gradient(135deg,#00d084,#005c3a)',reg:[...ME,'aws:eu-central-1','aws:eu-south-1','aws:eu-west-1']},
-  {id:'efb',name:'eFootball (PES)',t:'eF',bg:'linear-gradient(135deg,#4361ee,#1b1f5e)',reg:['aws:eu-central-1','aws:eu-south-1','aws:eu-west-1']},
-  {id:'cod',name:'Call of Duty: Warzone',t:'CoD',bg:'linear-gradient(135deg,#6c757d,#1b1e21)',reg:[...ME,'aws:eu-central-1','aws:eu-west-2']},
-  {id:'fn',name:'Fortnite',t:'FN',bg:'linear-gradient(135deg,#a663ff,#2b0b5e)',reg:[...ME,'aws:eu-central-1','aws:eu-west-2']},
-  {id:'val',name:'Valorant',t:'VL',bg:'linear-gradient(135deg,#ff4655,#7a0f19)',reg:['aws:me-south-1','aws:eu-central-1','aws:eu-south-1']},
-  {id:'lol',name:'League of Legends',t:'LoL',bg:'linear-gradient(135deg,#c8a24a,#3b2c0b)',reg:[...ME,'aws:eu-central-1']},
-];
-function gameGrade(ms){if(ms==null)return['لا يستجيب','var(--bad)',100];
-  if(ms<40)return['ممتاز','var(--ok)',ms/150*100];if(ms<70)return['جيد','#8be36b',ms/150*100];
-  if(ms<110)return['متوسط','var(--mid)',ms/150*100];return['ضعيف','var(--bad)',Math.min(100,ms/150*100)]}
-function renderGames(){
-  $('ggrid').innerHTML=GAMES.map(g=>`
-   <div class="gcard" id="gc-${g.id}" style="--c:#00e0ff">
-     <div class="gtile" style="background:${g.bg}">${g.t}</div>
-     <div class="ginfo"><div class="gname">${g.name}</div><div class="gsrv" id="gs-${g.id}">بالانتظار</div></div>
-     <div class="gms"><b id="gp-${g.id}">—</b><small> ms</small><span class="gg" id="gg-${g.id}"></span></div>
-     <i class="gline" id="gl-${g.id}"></i>
-   </div>`).join('');
-  GAMES.forEach((g,i)=>setTimeout(()=>$('gc-'+g.id).classList.add('show'),i*60));
+/* ===================== NAT type (PlayStation / Xbox style) =====================
+   WebRTC asks several STUN servers how our UDP socket looks from outside.
+   Same public port for every server → cone NAT (Type 2) · different ports → symmetric (Type 3)
+   No answer at all → UDP blocked (Type 3) · public address on the device itself → Type 1.            */
+const STUNS=['stun:stun.l.google.com:19302','stun:stun1.l.google.com:19302','stun:stun.cloudflare.com:3478','stun:stun.nextcloud.com:443'];
+async function iceGather(urls,ms=5000){
+  const pc=new RTCPeerConnection({iceServers:urls.map(u=>({urls:u}))});pc.createDataChannel('nat');
+  const r={hosts:[],srflx:[]};
+  pc.onicecandidate=e=>{const c=e.candidate;if(!c||!c.candidate)return;
+    if(c.protocol&&c.protocol!=='udp')return;
+    if(c.type==='host')r.hosts.push(c.address||'');
+    if(c.type==='srflx')r.srflx.push({ip:c.address,port:c.port})};
+  await pc.setLocalDescription(await pc.createOffer());
+  await new Promise(res=>{const t=setTimeout(res,ms);pc.onicegatheringstatechange=()=>{if(pc.iceGatheringState==='complete'){clearTimeout(t);res()}}});
+  pc.close();return r;
 }
-async function probeRegion(k){
-  const u=regUrl(k);await hit(u,3500);const v=[];let lost=0;
-  for(let i=0;i<6;i++){const ms=await hit(u,2500);if(ms==null)lost++;else v.push(ms);await sleep(40)}
-  return v.length?{ping:median(v),jit:jitterOf(v),loss:lost/6}:null;
+async function natTest(){
+  if(!window.RTCPeerConnection)return {type:0,why:'المتصفح لا يدعم الفحص'};
+  const per=await Promise.all(STUNS.map(async s=>{try{const r=await iceGather([s]);return r.srflx[0]?.ip||null}catch(_){return null}}));
+  const ok=per.filter(Boolean);
+  if(!ok.length)return {type:3,why:'منافذ UDP محجوبة — لا يمكن الاتصال باللاعبين'};
+  const all=await iceGather(STUNS);
+  if(all.hosts.some(h=>h&&!h.endsWith('.local')&&all.srflx.some(x=>x.ip===h)))
+    return {type:1,why:'جهازك متصل مباشرة بعنوان عام بدون راوتر'};
+  const byIp={};ok.forEach(ip=>byIp[ip]=(byIp[ip]||0)+1);
+  const hosts=Math.max(1,all.hosts.length);let decided=false,sym=false;
+  for(const [ip,k] of Object.entries(byIp)){ if(k<2)continue; decided=true;
+    const ports=new Set(all.srflx.filter(x=>x.ip===ip).map(x=>x.port));
+    if(ports.size>hosts)sym=true }
+  if(sym)return {type:3,why:'NAT متماثل (Symmetric) — المنفذ يتغيّر لكل سيرفر'};
+  return {type:2,why:decided?'NAT من نوع Cone — المنفذ ثابت لكل السيرفرات':'NAT طبيعي خلف راوتر'};
 }
-let GAMES_RUNNING=false;
-/* ---- real match-server ping published by the ISP router (erixx → Gist) ---- */
-const ROUTER_URL='https://gist.githubusercontent.com/abdallapsx/79d4a59abf6d57be39cd27bc86379596/raw/tu-games.json';
-const RMAP={pubgm:['pubgm'],cod:['cod'],ea:['fc','bf'],val:['val'],apex:['apex']};
-const IPINFO={};
-async function ipInfo(ip){
-  if(IPINFO[ip])return IPINFO[ip];
-  try{const j=await (await fetch('https://ipwho.is/'+ip)).json();
-    IPINFO[ip]={cc:j.country_code||'',org:(j.connection&&(j.connection.isp||j.connection.org))||''}}
-  catch(e){IPINFO[ip]={cc:'',org:''}}
-  return IPINFO[ip];
+function showNat(n){
+  const el=$('u-nat');const M={1:['Type 1 · مفتوح','var(--ok)','rgba(34,227,155,.12)'],2:['Type 2 · متوسط','#8be36b','rgba(139,227,107,.12)'],
+    3:['Type 3 · مقيّد','var(--bad)','rgba(255,77,109,.12)'],0:['غير معروف','var(--mut)','rgba(255,255,255,.06)']}[n.type];
+  el.textContent=M[0];el.style.color=M[1];el.style.background=M[2];$('nat-d').textContent=n.why;
 }
-async function loadRouterGames(){
-  const out={};
-  try{
-    const d=await (await fetch(ROUTER_URL+'?t='+Date.now(),{cache:'no-store'})).json();
-    if(!d||!Array.isArray(d.games))return out;
-    for(const g of d.games){
-      const priv=ip=>/^(10\.|192\.168\.|172\.(1[6-9]|2\d|3[01])\.|100\.(6[4-9]|[7-9]\d|1[01]\d|12[0-7])\.)/.test(ip);
-      const srv=(g.servers||[]).filter(x=>x&&x.ip&&!priv(x.ip));if(!srv.length)continue;
-      const info=await Promise.all(srv.map(x=>ipInfo(x.ip)));
-      const remote=[],local=[];let org='';
-      srv.forEach((x,i)=>{const isLocal=info[i].cc==='IQ';
-        if(!isLocal&&!org)org=info[i].org;
-        if(x.ms10>0)(isLocal?local:remote).push(x.ms10/10)});
-      const blocked=srv.filter((x,i)=>info[i].cc!=='IQ'&&!(x.ms10>0)).length;
-      const r={match:remote.length?median(remote):null,local:local.length?median(local):null,
-        n:srv.length,org:org.replace(/ (Computer Systems )?Company Limited|,? (Inc|Ltd|LLC)\.?$/i,''),blocked,updated:d.updated,line:d.line};
-      (RMAP[g.id]||[g.id]).forEach(id=>out[id]=r);
-    }
-  }catch(e){}
-  return out;
-}
-
-async function runGames(){
-  if(GAMES_RUNNING)return;GAMES_RUNNING=true;$('gamesBtn').disabled=true;showTab('games');
-  renderGames();await sleep(GAMES.length*60+200);
-  GAMES.forEach(g=>{$('gc-'+g.id).classList.add('testing');$('gs-'+g.id).textContent='جاري القياس…'});
-  $('svcStatus').textContent='جاري قياس بنق الألعاب…';
-  const keys=[...new Set(GAMES.flatMap(g=>g.reg))],R={};
-  let RT={};
-  await Promise.all([...keys.map(async k=>{R[k]=await probeRegion(k)}),loadRouterGames().then(x=>RT=x)]);
-  let ok=0;
-  for(const g of GAMES){
-    const best=g.reg.filter(k=>R[k]).sort((a,b)=>R[a].ping-R[b].ping)[0];
-    let r=best?R[best]:null;
-    const rt=RT[g.id];
-    if(rt&&(rt.match!=null||rt.local!=null)){            // real match servers seen on our network
-      const ms=rt.match!=null?rt.match:rt.local;r={ping:ms};
-      $('gp-'+g.id).textContent=Math.round(ms);
-      let txt='🟢 من شبكتنا · '+(rt.match!=null?(rt.org||'سيرفر المباراة'):'سيرفر محلي')+` · ${rt.n} سيرفر`;
-      if(rt.match!=null&&rt.local!=null)txt+=` · محلي ${Math.round(rt.local)}ms`;
-      $('gs-'+g.id).textContent=txt;$('gs-'+g.id).title='آخر قياس من الراوتر: '+rt.updated;
-    }else{
-      $('gp-'+g.id).textContent=r?Math.round(r.ping):'✕';
-      $('gs-'+g.id).textContent=r?`${GREG[best][0]} · ${GREG[best][1]} · تقديري`:'لا يوجد سيرفر يستجيب';
-    }
-    const[t,c,w]=gameGrade(r?.ping);
-    const gg=$('gg-'+g.id);gg.textContent=t;gg.style.color=c;
-    const l=$('gl-'+g.id);l.style.width=Math.max(8,w)+'%';l.style.background=c;
-    $('gc-'+g.id).classList.remove('testing');if(r)ok++;await sleep(70);
-  }
-  $('svcStatus').textContent=`تم · ${ok}/${GAMES.length} لعبة`;
-  GAMES_RUNNING=false;$('gamesBtn').disabled=false;
-  return R;
-}
-function showTab(t){document.querySelectorAll('.tab').forEach(b=>b.classList.toggle('on',b.dataset.t===t));
-  $('appsPane').classList.toggle('hidden',t!=='apps');$('gamesPane').classList.toggle('hidden',t!=='games')}
-document.querySelectorAll('.tab').forEach(b=>b.onclick=()=>showTab(b.dataset.t));
-$('gamesBtn').onclick=()=>runGames();
 
 /* ===================== Main flow ===================== */
 function activate(id){document.querySelectorAll('.stat').forEach(s=>s.classList.toggle('active',s.id===id))}
@@ -789,7 +709,7 @@ async function run(){
   $('err').textContent='';$('startBtn').classList.add('hidden');$('center').classList.remove('hidden');
   ['ping','jit','dl','ul'].forEach(k=>$(k).textContent='—');
   ['u-game','u-4k','u-short','u-call'].forEach(k=>{$(k).textContent='—';$(k).style.color='var(--mut)';$(k).style.background='rgba(255,255,255,.06)'});
-  showTab('apps');renderCards();setGauge(0);
+  renderCards();setGauge(0);$('u-nat').textContent='—';$('u-nat').style.color='var(--mut)';$('u-nat').style.background='rgba(255,255,255,.06)';$('nat-d').textContent='';
   await sleep(SERVICES.length*110+300);
 
   // 1) Apps: ping + speed
@@ -832,22 +752,23 @@ async function run(){
   catch(e){$('ul').textContent='✕'}
   if(S) $('srvMeta').textContent=`${S.city} · ${Math.round(ping)} ms${S.match?' · سيرفر مزودك ✓':''}${httpOk?'':' · التحميل عبر Cloudflare'}`;
 
-  // 3) Games ping
-  $('phase').textContent='بنق الألعاب 🎮';$('who').textContent='';
-  try{await runGames()}catch(_){}
+  // 3) NAT type
+  $('phase').textContent='فحص نوع NAT 🎮';$('who').textContent='';setGauge(0,false);$('u-nat').textContent='جاري الفحص…';
+  let nat={type:0,why:''};try{nat=await natTest()}catch(_){}
+  showNat(nat);
 
   // 4) Summary
   activate('');$('phase').textContent='اكتمل الفحص ✓';setGauge(0);await sleep(450);
   $('center').classList.add('hidden');const sb=$('startBtn');sb.textContent='إعادة';sb.classList.remove('hidden');
   const pg=res.pubg?.ping??ping, yt=res.yt?.mbps??dl, tt=res.tt?.mbps??dl;
-  badge('u-game',pg!=null&&pg<70&&jit<20,pg!=null&&pg<130&&jit<40);
+  badge('u-game',pg!=null&&pg<70&&jit<20&&nat.type!==3,pg!=null&&pg<130&&jit<40);
   badge('u-4k',yt>=25,yt>=10);
   badge('u-short',tt>=10,tt>=4);
   badge('u-call',ul>=3&&jit!=null&&jit<30,ul>=1.5);
   
 }
 $('startBtn').onclick=run;
-renderCards();renderGames();
+renderCards();
 </script>
 </body>
 </html>
