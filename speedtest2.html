@@ -165,7 +165,7 @@ header{display:flex;align-items:center;justify-content:space-between;gap:12px;ma
   .uses{margin-top:0;grid-template-columns:1fr 1fr}
   .use{padding:8px 12px;font-size:13px}
   .sec-title{margin:12px 4px 8px}.sec-title h2{font-size:16px}
-  .grid{grid-template-columns:repeat(7,minmax(0,1fr));gap:10px}
+  .grid{grid-template-columns:repeat(6,minmax(0,1fr));gap:10px}
   .svc{padding:10px;gap:8px;border-radius:16px}
   .svc-top{gap:8px}
   .ico{width:34px;height:34px;border-radius:10px}.ico svg{width:18px;height:18px}
@@ -176,7 +176,7 @@ header{display:flex;align-items:center;justify-content:space-between;gap:12px;ma
   .meta{font-size:10px;flex-direction:column;gap:2px}.meta .host{max-width:100%}
   .note{display:none}
 }
-@media(min-width:1000px) and (max-width:1279px){ .grid{grid-template-columns:repeat(4,minmax(0,1fr))} }
+@media(min-width:1000px) and (max-width:1279px){ .grid{grid-template-columns:repeat(3,minmax(0,1fr))} }
 @media(min-width:1000px){ .ggrid{grid-template-columns:repeat(4,minmax(0,1fr))} .gbar{margin-bottom:8px} }
 @media(min-width:1000px) and (max-width:1279px){ .ggrid{grid-template-columns:repeat(3,minmax(0,1fr))} }
 
@@ -268,7 +268,7 @@ header{display:flex;align-items:center;justify-content:space-between;gap:12px;ma
         <select id="srvSel" class="hidden"></select>
       </div>
       <div class="stats">
-        <div class="stat" id="s-ping"><div class="k"><span class="dot" style="background:var(--mid)"></span>البنق (Ping)</div><div class="v"><span id="ping">—</span><small>ms</small></div></div>
+        <div class="stat" id="s-ping"><div class="k"><span class="dot" style="background:var(--mid)"></span>بنق المزود (Ping)</div><div class="v"><span id="ping">—</span><small>ms</small></div></div>
         <div class="stat" id="s-jit"><div class="k"><span class="dot" style="background:var(--acc2)"></span>التذبذب (Jitter)</div><div class="v"><span id="jit">—</span><small>ms</small></div></div>
         <div class="stat" id="s-dl"><div class="k"><span class="dot" style="background:var(--acc)"></span>التحميل</div><div class="v"><span id="dl">—</span><small>Mbps</small></div></div>
         <div class="stat" id="s-ul"><div class="k"><span class="dot" style="background:#ff4dd2"></span>الرفع</div><div class="v"><span id="ul">—</span><small>Mbps</small></div></div>
@@ -313,11 +313,15 @@ const YT = ['aqz-KE-bpKQ','dQw4w9WgXcQ','kJQP7kiw5Fk','9bZkp7q19f0','OPf0YbXqDm0
            .map(id=>`https://i.ytimg.com/vi/${id}/maxresdefault.jpg`);
 const TT = 'https://sf16-website-login.neutral.ttwstatic.com/obj/tiktok_web_login_static/tiktok/webapp/main/react-v18/webapp-desktop/';
 const SERVICES = [
+  {id:'pubg', name:'PUBG Mobile', ar:'ببجي موبايل', c:'#f2a900', bg:'linear-gradient(135deg,#ffcc33,#c77800)', icon:I.aim,
+   ping:[],
+   /* PUBG Mobile Middle-East match servers are hosted on AWS in the Gulf — ping each, keep the nearest.
+      Europe is only a fallback if no Middle-East region answers. */
+   regions:[['me-central-1','الإمارات (الشرق الأوسط)'],['me-south-1','البحرين (الشرق الأوسط)']],
+   fallback:[['eu-central-1','فرانكفورت (أوروبا)'],['eu-south-1','ميلانو (أوروبا)']],
+   assets:['https://www.pubgmobile.com/act/resource/long_cache_30d/fonts/ar.ttf','https://www.pubgmobile.com/sgp/milo-next/long_cache_30d/milo.es5.js']},
   {id:'yt', name:'YouTube', ar:'يوتيوب', c:'#ff2d2d', bg:'linear-gradient(135deg,#ff4d4d,#c40000)', icon:I.play,
    ping:['https://i.ytimg.com/generate_204','https://www.youtube.com/generate_204'], assets:YT},
-  {id:'tt', name:'TikTok', ar:'تيك توك', c:'#25f4ee', bg:'linear-gradient(135deg,#25f4ee,#fe2c55)', icon:I.note,
-   ping:['https://www.tiktok.com/favicon.ico','https://sf16-website-login.neutral.ttwstatic.com/favicon.ico'],
-   assets:[TT+'static/js/npm-react.6fd94d11.js',TT+'static/js/cache.tux.1abe1f5f.js',TT+'explore-prefetch.a25beaaf.js']},
   {id:'fb', name:'Facebook', ar:'فيسبوك · ميتا', c:'#1877f2', bg:'linear-gradient(135deg,#3b8bff,#0a4fc2)', icon:I.users,
    ping:['https://static.xx.fbcdn.net/rsrc.php/yj/r/wG435t6XAqR.woff2','https://www.facebook.com/favicon.ico'],
    assets:['https://static.xx.fbcdn.net/rsrc.php/yQ/r/-pkMfchyeAZ.woff2','https://static.xx.fbcdn.net/rsrc.php/v4/yu/r/NTg39fiFsBT.js','https://static.xx.fbcdn.net/rsrc.php/yj/r/wG435t6XAqR.woff2']},
@@ -327,15 +331,9 @@ const SERVICES = [
   {id:'wa', name:'WhatsApp', ar:'واتساب · ميتا', c:'#25d366', bg:'linear-gradient(135deg,#3ee77d,#0f9d58)', icon:I.chat,
    ping:['https://static.whatsapp.net/rsrc.php/v4/yu/r/NTg39fiFsBT.js','https://web.whatsapp.com/favicon.ico'],
    assets:['https://static.whatsapp.net/rsrc.php/yQ/r/-pkMfchyeAZ.woff2','https://static.whatsapp.net/rsrc.php/v4/yu/r/NTg39fiFsBT.js']},
-  {id:'pubg', name:'PUBG Mobile', ar:'ببجي موبايل', c:'#f2a900', bg:'linear-gradient(135deg,#ffcc33,#c77800)', icon:I.aim,
-   ping:[],
-   /* PUBG Mobile Middle-East match servers are hosted on AWS in the Gulf — ping each, keep the nearest.
-      Europe is only a fallback if no Middle-East region answers. */
-   regions:[['me-central-1','الإمارات (الشرق الأوسط)'],['me-south-1','البحرين (الشرق الأوسط)']],
-   fallback:[['eu-central-1','فرانكفورت (أوروبا)'],['eu-south-1','ميلانو (أوروبا)']],
-   assets:['https://www.pubgmobile.com/act/resource/long_cache_30d/fonts/ar.ttf','https://www.pubgmobile.com/sgp/milo-next/long_cache_30d/milo.es5.js']},
-  {id:'gg', name:'Google', ar:'جوجل', c:'#4285f4', bg:'linear-gradient(135deg,#4285f4,#34a853)', icon:I.search,
-   ping:['https://www.google.com/generate_204','https://www.gstatic.com/generate_204'], assets:[]},
+  {id:'tt', name:'TikTok', ar:'تيك توك', c:'#25f4ee', bg:'linear-gradient(135deg,#25f4ee,#fe2c55)', icon:I.note,
+   ping:['https://www.tiktok.com/favicon.ico','https://sf16-website-login.neutral.ttwstatic.com/favicon.ico'],
+   assets:[TT+'static/js/npm-react.6fd94d11.js',TT+'static/js/cache.tux.1abe1f5f.js',TT+'explore-prefetch.a25beaaf.js']},
 ];
 const APP_SPEED_MS = 5000, APP_STREAMS = 6;
 
@@ -712,8 +710,8 @@ async function run(){
   renderCards();setGauge(0);$('u-nat').textContent='—';$('u-nat').style.color='var(--mut)';$('u-nat').style.background='rgba(255,255,255,.06)';$('nat-d').textContent='';
   await sleep(SERVICES.length*110+300);
 
-  // 1) Apps: ping + speed
-  const res={};
+  // 1) PUBG → NAT type → apps (ping + speed)
+  const res={};let nat={type:0,why:''};
   for(const s of SERVICES){
     const card=$('c-'+s.id);card.classList.add('testing');
     $('svcStatus').textContent=`جاري فحص ${s.ar}…`;$('who').textContent=s.name;
@@ -726,6 +724,12 @@ async function run(){
         const b=$('b-'+s.id);b.classList.remove('shimmer');b.style.width=Math.max(4,frac(v)*100)+'%';b.style.background=s.c});
     }
     res[s.id]={...p,...sp};if(p.gameHost){res[s.id].host=p.gameHost;res[s.id].proto=''}finishCard(s,res[s.id]);setGauge(0);
+    if(s.id==='pubg'){                       // NAT type right after PUBG
+      card.classList.add('testing');$('svcStatus').textContent='جاري فحص نوع NAT…';
+      $('phase').textContent='فحص نوع NAT 🎮';$('who').textContent='NAT';setGauge(0,false);$('val').textContent='…';$('unit').textContent='';
+      $('u-nat').textContent='جاري الفحص…';try{nat=await natTest()}catch(_){}
+      showNat(nat);card.classList.remove('testing');
+    }
   }
   const ok=Object.values(res).filter(r=>r.ping!=null);
   $('svcStatus').textContent=`تم · ${ok.length}/${SERVICES.length} تستجيب`;
@@ -734,7 +738,7 @@ async function run(){
   await READY;
   let ping=null,jit=null,dl=null,ul=null;const S=SERVER;
   $('who').textContent=S?`${S.sp} · ${S.city}`:'Cloudflare';
-  $('phase').textContent='بنق سيرفر الفحص';$('unit').textContent='ms';activate('s-ping');setGauge(0,false);
+  $('phase').textContent='بنق مزود الخدمة';$('unit').textContent='ms';activate('s-ping');setGauge(0,false);
   if(S){try{const r=await ooklaPing(S.host,12,ms=>$('val').textContent=Math.round(ms));ping=r.ping;jit=r.jit}catch(_){}}
   if(ping==null){ping=ok.length?median(ok.map(r=>r.ping)):null;jit=ok.length?median(ok.map(r=>r.jit)):null}
   $('ping').textContent=ping==null?'✕':Math.round(ping);$('jit').textContent=jit==null?'✕':Math.round(jit);activate('s-jit');await sleep(300);
@@ -751,11 +755,6 @@ async function run(){
     ul=S?await ooklaUpload(S.host).catch(()=>upload()):await upload();$('ul').textContent=fmt(ul)}
   catch(e){$('ul').textContent='✕'}
   if(S) $('srvMeta').textContent=`${S.city} · ${Math.round(ping)} ms${S.match?' · سيرفر مزودك ✓':''}${httpOk?'':' · التحميل عبر Cloudflare'}`;
-
-  // 3) NAT type
-  $('phase').textContent='فحص نوع NAT 🎮';$('who').textContent='';setGauge(0,false);$('u-nat').textContent='جاري الفحص…';
-  let nat={type:0,why:''};try{nat=await natTest()}catch(_){}
-  showNat(nat);
 
   // 4) Summary
   activate('');$('phase').textContent='اكتمل الفحص ✓';setGauge(0);await sleep(450);
